@@ -1,0 +1,1217 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Special World</title>
+
+<style>
+:root {
+  --main:#ff65aa;
+  --light:#ffd1e6;
+  --dark:#a82b70;
+  --bg:#17091c;
+  --surface:rgba(30,8,35,.94);
+  --surface-strong:rgba(60,12,52,.96);
+  --scene:radial-gradient(ellipse at 18% 20%,#5d1b50 0,transparent 42%),radial-gradient(ellipse at 85% 78%,#a82b70 0,transparent 38%),#17091c;
+}
+* {margin:0;padding:0;box-sizing:border-box}
+body {
+  font-family:'Trebuchet MS',sans-serif;
+  background:#000;color:white;
+  height:100vh;overflow:hidden;
+}
+button,input {font-family:inherit}
+button {cursor:pointer}
+
+/* WELCOME SETUP */
+
+.setup {
+  position:fixed;inset:0;z-index:200;
+  display:flex;align-items:center;justify-content:center;
+  padding:18px;background:var(--scene);
+}
+.setup-card {
+  width:min(100%,460px);padding:28px 22px;
+  border:1px solid var(--light);
+  border-radius:25px;text-align:center;
+  background:var(--surface);
+  box-shadow:0 0 35px var(--main);
+}
+.setup-card h1 {
+  color:var(--light);font-size:27px;
+  margin-bottom:10px;
+}
+.setup-card p {color:#ccc;font-size:14px;margin:10px 0 18px}
+.name-input {
+  width:100%;padding:15px;
+  border-radius:12px;border:1px solid var(--light);
+  outline:none;background:var(--surface-strong);color:white;
+  font-size:17px;text-align:center;
+}
+.name-input:focus {box-shadow:0 0 15px var(--main)}
+.theme-picker {position:relative;margin:16px 0 18px}
+.theme-picker.open {z-index:20}
+.theme-trigger {
+  display:flex;justify-content:space-between;align-items:center;
+  width:100%;padding:12px 15px;
+  border:1px solid var(--light);border-radius:12px;
+  color:white;background:var(--surface-strong);font-size:15px;text-align:left;
+}
+.theme-picker.open .theme-trigger {border-radius:12px 12px 0 0}
+.theme-trigger:hover {box-shadow:0 0 14px var(--main)}
+.theme-current {color:var(--light);font-weight:bold}
+.theme-dropdown {
+  display:none;position:absolute;top:100%;left:0;right:0;
+  max-height:min(58vh,360px);overflow-y:auto;
+  padding:12px;border:1px solid var(--light);border-top:0;
+  border-radius:0 0 12px 12px;background:var(--surface);
+  box-shadow:0 0 25px var(--main);text-align:left;
+}
+.theme-picker.open .theme-dropdown {display:block}
+.theme-dropdown-heading {
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:10px;color:var(--light);font-size:14px;
+}
+.theme-view-button {
+  width:34px;height:32px;padding:0;
+  border:1px solid var(--light);border-radius:8px;
+  color:white;background:var(--surface-strong);font-size:18px;
+}
+.theme-options {
+  display:grid;grid-template-columns:1fr;gap:6px;
+}
+.theme-options.grid-view {grid-template-columns:repeat(2,minmax(0,1fr))}
+.theme-choice {
+  display:flex;align-items:center;gap:9px;
+  width:100%;min-height:42px;padding:7px 10px;
+  border:1px solid var(--dark);border-radius:8px;
+  color:white;background:var(--surface-strong);font-size:14px;text-align:left;
+}
+.theme-options.grid-view .theme-choice {
+  flex-direction:column;justify-content:center;gap:1px;
+  min-height:56px;padding:4px;text-align:center;font-size:11px;
+}
+.theme-choice::before {
+  content:"";width:10px;height:10px;flex-shrink:0;
+  border-radius:50%;background:var(--theme-swatch);
+  box-shadow:0 0 7px var(--theme-swatch);
+}
+.theme-options.grid-view .theme-choice::before {width:12px;height:12px}
+.theme-choice span {font-size:18px}
+.theme-options.grid-view .theme-choice span {font-size:16px}
+.theme-choice.selected {
+  border-color:white;background:var(--dark);
+  box-shadow:0 0 12px var(--main);
+}
+.primary {
+  border:0;border-radius:30px;padding:14px 25px;
+  color:white;background:var(--main);
+  font-weight:bold;box-shadow:0 0 18px var(--main);
+  transition:.2s;
+}
+.primary:hover {transform:scale(1.05)}
+.error {color:#ff8b9b;font-size:13px;min-height:18px;margin-top:8px}
+
+/* INTRO */
+
+.intro {
+  position:fixed;inset:0;z-index:100;
+  background:#000;display:flex;
+  align-items:center;justify-content:center;padding:18px;
+  transition:transform 1.8s cubic-bezier(.65,0,.35,1),opacity 1s,visibility 0s;
+}
+.intro.hide {opacity:0;visibility:hidden}
+.intro.reveal {
+  transform:translateY(100%);pointer-events:none;
+  transition:transform 1.8s cubic-bezier(.65,0,.35,1),visibility 0s linear 1.8s;
+}
+.intro-start {text-align:center}
+.intro h2 {
+  color:#aaa;letter-spacing:6px;
+  font-size:13px;margin-bottom:30px;text-align:center;
+}
+.sister-note {
+  display:none;width:min(100%,760px);max-height:90vh;overflow-y:auto;
+  padding:clamp(22px,5vw,44px);
+  border:1px solid var(--light);border-radius:26px;
+  background:var(--surface);box-shadow:0 0 42px var(--main);
+  text-align:center;
+}
+.intro.show-note .intro-start {display:none}
+.intro.show-note .sister-note {display:block}
+.sister-note h2 {
+  margin-bottom:18px;color:var(--light);
+  font-size:clamp(22px,4vw,34px);letter-spacing:1px;
+}
+.sister-note p {
+  margin:16px 0;color:#f4eaf3;
+  font-size:clamp(15px,2.3vw,19px);line-height:1.75;
+}
+.sister-note .sister-quote {
+  color:white;font-style:italic;
+  font-size:clamp(16px,2.5vw,21px);
+}
+.sister-signoff {
+  display:block;margin:20px 0;color:var(--light);
+  font-size:14px;font-weight:bold;letter-spacing:3px;
+}
+.typewriter {white-space:pre-wrap}
+.typewriter.typing::after {
+  content:"▋";color:var(--main);
+  animation:caretBlink .8s steps(1) infinite;
+}
+@keyframes caretBlink {
+  50% {opacity:0}
+}
+.outline-btn {
+  border:1px solid #aaa;border-radius:30px;
+  padding:15px 30px;color:white;
+  background:transparent;letter-spacing:3px;
+}
+.outline-btn:hover {border-color:var(--main);color:var(--light)}
+
+/* MAIN */
+
+.main {
+  display:none;position:relative;
+  height:100vh;width:100%;overflow:hidden;
+  background:var(--scene);
+}
+.controls {
+  position:absolute;top:15px;right:15px;
+  z-index:40;display:flex;gap:9px;
+}
+.control {
+  width:42px;height:42px;border-radius:50%;
+  color:white;background:var(--surface-strong);
+  border:1px solid var(--light);font-size:19px;
+}
+.panel {
+  display:none;position:absolute;z-index:60;
+  top:68px;right:15px;width:245px;
+  max-height:calc(100vh - 85px);overflow-y:auto;
+  padding:18px;border:1px solid var(--light);
+  border-radius:18px;background:var(--surface);
+  box-shadow:0 0 25px var(--main);
+}
+.panel.open {display:block}
+.theme-panel {
+  right:66px;width:min(220px,calc(100vw - 90px));overflow:hidden;
+}
+.theme-panel h3 {margin-bottom:10px;color:var(--light)}
+.theme-list {max-height:min(52vh,360px);overflow-y:auto;padding-right:4px}
+.panel button {
+  display:block;width:100%;padding:10px;
+  margin-top:7px;border:1px solid #75506d;
+  border-radius:9px;background:var(--surface-strong);color:white;
+}
+.doodles {position:absolute;inset:0;pointer-events:none}
+.doodle {
+  position:absolute;font-size:30px;
+  animation:float 5s ease-in-out infinite;
+}
+.d1{top:13%;left:10%}.d2{top:20%;right:10%}
+.d3{bottom:15%;left:9%}.d4{bottom:13%;right:10%}
+.d5{top:48%;left:4%}.d6{top:45%;right:4%}
+.d7{top:8%;left:48%}.d8{bottom:7%;left:48%}
+
+.content {
+  position:absolute;top:32%;left:50%;
+  transform:translate(-50%,-50%);
+  width:95%;text-align:center;z-index:5;
+}
+.crown {font-size:60px;display:block;animation:crown 2s infinite}
+.name {
+  font-size:clamp(52px,13vw,125px);
+  color:var(--light);font-weight:1000;
+  overflow-wrap:anywhere;
+  text-shadow:0 3px var(--main),0 7px var(--dark),0 0 35px var(--main);
+  animation:nameGlow 3s infinite alternate;
+}
+.subtitle {
+  color:var(--light);font-size:clamp(14px,3vw,23px);
+  letter-spacing:3px;margin-top:12px;
+}
+.personal-message {margin-top:9px;color:#fff;font-size:13px;letter-spacing:2px}
+
+/* GAME MENU */
+
+.game-launcher {
+  position:absolute;bottom:15px;left:50%;transform:translateX(-50%);
+  z-index:22;width:58px;height:42px;border:1px solid var(--light);
+  border-radius:14px;color:white;background:var(--surface-strong);
+  box-shadow:0 0 18px var(--main);font-size:22px;
+}
+.game-launcher:hover {transform:translateX(-50%) scale(1.06)}
+.game-menu {
+  display:none;position:absolute;bottom:72px;left:50%;
+  transform:translateX(-50%);
+  z-index:21;width:min(92%,460px);
+  max-height:calc(100vh - 120px);overflow-y:auto;
+  padding:17px;text-align:center;
+  border:1px solid var(--light);border-radius:22px;
+  background:var(--surface);box-shadow:0 0 25px var(--main);
+}
+.game-menu.open {display:block}
+.game-menu-heading {
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:8px;
+}
+.game-menu h2 {color:var(--light)}
+.game-menu-close {
+  width:30px;height:30px;border:1px solid var(--light);
+  border-radius:50%;color:white;background:var(--surface-strong);
+}
+.game-menu p {font-size:13px;color:#ddd;margin:10px 0}
+.menu-buttons {display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.game-btn {
+  padding:11px 17px;border-radius:25px;
+  border:1px solid white;background:var(--main);
+  color:white;font-weight:bold;
+}
+.secondary {background:transparent;border-color:var(--light)}
+
+/* GAME */
+
+.game-screen {
+  display:none;position:absolute;z-index:25;
+  bottom:10px;left:50%;transform:translateX(-50%);
+  width:min(94%,550px);text-align:center;
+}
+.game-info {
+  display:flex;justify-content:space-between;
+  padding:10px 14px;margin-bottom:8px;
+  border:1px solid var(--light);border-radius:15px;
+  background:var(--surface);
+}
+.arena {
+  height:250px;position:relative;overflow:hidden;
+  border:2px solid var(--light);border-radius:18px;
+  background:var(--surface);box-shadow:0 0 20px var(--main);
+  touch-action:pan-y;
+}
+.ground {
+  position:absolute;bottom:0;width:100%;height:5px;
+  background:var(--light);
+}
+.falling {
+  position:absolute;top:-65px;transform:translateX(-50%);
+  cursor:pointer;user-select:none;z-index:3;
+  line-height:1;touch-action:manipulation;
+  transition-property:top;transition-timing-function:linear;
+}
+.message {font-size:13px;margin:8px;min-height:18px}
+.burst {
+  position:absolute;pointer-events:none;
+  animation:burst .55s forwards;
+}
+@keyframes burst {
+  to {opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.5)}
+}
+
+/* MODALS */
+
+.modal {
+  display:none;position:absolute;inset:0;z-index:80;
+  align-items:center;justify-content:center;
+  padding:15px;background:#000c;
+}
+.modal-box {
+  width:min(100%,440px);max-height:80vh;overflow:auto;
+  padding:22px;border:1px solid var(--light);
+  border-radius:20px;background:var(--surface);
+  box-shadow:0 0 30px var(--main);
+}
+.modal-box h2 {text-align:center;color:var(--light);margin-bottom:15px}
+.modal-box p {font-size:14px;margin:12px 0;line-height:1.5}
+.item-row,.history-row {
+  display:flex;justify-content:space-between;
+  padding:11px 3px;border-bottom:1px solid #55354e;
+  font-size:14px;
+}
+.item-row strong {color:var(--light)}
+.close-btn {display:block;margin:17px auto 0}
+.clear-btn {
+  display:block;margin:15px auto;
+  border:1px solid var(--light);background:var(--dark);
+  color:white;padding:9px 15px;border-radius:20px;
+}
+.particle {
+  position:absolute;pointer-events:none;
+  animation:rise linear infinite;
+}
+@keyframes rise {
+  from {transform:translateY(0);opacity:0}
+  20% {opacity:1}
+  to {transform:translateY(-110vh);opacity:0}
+}
+@keyframes float {
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-17px)}
+}
+@keyframes crown {
+  0%,100%{transform:translateY(0) rotate(-8deg)}
+  50%{transform:translateY(-12px) rotate(8deg)}
+}
+@keyframes nameGlow {
+  from {filter:brightness(.9)}
+  to {filter:brightness(1.3)}
+}
+@media(max-width:600px) {
+  .content{top:27%}
+  .game-menu{bottom:62px}
+  .game-launcher{bottom:10px}
+  .arena{height:220px}
+  .game-screen{bottom:7px}
+}
+</style>
+</head>
+
+<body>
+
+<!-- PERSONALIZATION SCREEN -->
+
+<section class="setup" id="setup">
+  <div class="setup-card">
+    <h1>✨ YOUR SPECIAL WORLD ✨</h1>
+    <p>Let's make something beautiful just for you!</p>
+
+    <input class="name-input" id="visitorName"
+      maxlength="22" placeholder="Enter your name..." autocomplete="given-name">
+
+    <div class="theme-picker" id="themePicker">
+      <button class="theme-trigger" id="themeTrigger" aria-expanded="false"
+        aria-controls="themeDropdown" onclick="toggleThemeMenu()">
+        <span>🎨 Theme</span><span class="theme-current" id="selectedThemeLabel">Pink ▾</span>
+      </button>
+
+      <div class="theme-dropdown" id="themeDropdown" role="region" aria-label="Theme options">
+        <div class="theme-dropdown-heading">
+          <strong>Choose a theme</strong>
+          <button class="theme-view-button" id="themeViewToggle"
+            aria-label="Switch to grid view" title="Switch to grid view"
+            aria-pressed="false" onclick="toggleThemeView()">▦</button>
+        </div>
+        <div class="theme-options" id="themeOptions">
+          <button class="theme-choice selected" data-theme="pink" aria-pressed="true" style="--theme-swatch:#ff65aa" onclick="selectTheme('pink')"><span>💗</span>Pink</button>
+          <button class="theme-choice" data-theme="purple" aria-pressed="false" style="--theme-swatch:#b56aff" onclick="selectTheme('purple')"><span>💜</span>Purple</button>
+          <button class="theme-choice" data-theme="blue" aria-pressed="false" style="--theme-swatch:#52aaff" onclick="selectTheme('blue')"><span>💙</span>Blue</button>
+          <button class="theme-choice" data-theme="red" aria-pressed="false" style="--theme-swatch:#ff526f" onclick="selectTheme('red')"><span>❤️</span>Red</button>
+          <button class="theme-choice" data-theme="gold" aria-pressed="false" style="--theme-swatch:#dcae35" onclick="selectTheme('gold')"><span>👑</span>Gold</button>
+          <button class="theme-choice" data-theme="black" aria-pressed="false" style="--theme-swatch:#999999" onclick="selectTheme('black')"><span>🖤</span>Black</button>
+          <button class="theme-choice" data-theme="emerald" aria-pressed="false" style="--theme-swatch:#40d98b" onclick="selectTheme('emerald')"><span>🌿</span>Emerald</button>
+          <button class="theme-choice" data-theme="teal" aria-pressed="false" style="--theme-swatch:#29d3c4" onclick="selectTheme('teal')"><span>🌊</span>Teal</button>
+          <button class="theme-choice" data-theme="orange" aria-pressed="false" style="--theme-swatch:#ff8b38" onclick="selectTheme('orange')"><span>🍊</span>Orange</button>
+          <button class="theme-choice" data-theme="mint" aria-pressed="false" style="--theme-swatch:#86e6c1" onclick="selectTheme('mint')"><span>🍃</span>Mint</button>
+          <button class="theme-choice" data-theme="sunset" aria-pressed="false" style="--theme-swatch:#ff6b4a" onclick="selectTheme('sunset')"><span>🌅</span>Sunset</button>
+          <button class="theme-choice" data-theme="lavender" aria-pressed="false" style="--theme-swatch:#c49bff" onclick="selectTheme('lavender')"><span>🔮</span>Lavender</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="primary" onclick="createWorld()">CREATE MY WORLD ✨</button>
+    <div class="error" id="setupError"></div>
+  </div>
+</section>
+
+<!-- INTRO -->
+
+<div class="intro hide" id="intro">
+  <div class="intro-start">
+    <h2>A LITTLE SURPRISE FOR YOU</h2>
+    <button class="outline-btn" onclick="startIntro()">PLAY INTRO ✨</button>
+  </div>
+  <div class="sister-note">
+    <h2 class="typewriter">For My Beautiful Sister 💖</h2>
+    <p class="sister-quote typewriter">“A sister is more than family; she is a forever friend, a piece of your heart, and a beautiful blessing that life gives you to cherish forever. No matter how far life takes us, a sister's love will always feel like home.” ❤️✨</p>
+    <p class="typewriter">Thank you for being my first best friend, my safe place, and the person who makes ordinary days brighter.</p>
+    <p class="typewriter">Your kindness, laughter, and strength make every chapter of life more beautiful. I’m grateful for every memory we share and every one still ahead.</p>
+    <p class="typewriter">Wherever life leads, you’ll always have someone cheering you on. You are loved more than words can say, today and always.</p>
+    <span class="sister-signoff typewriter">WITH ALL MY LOVE 💗✨</span>
+    <button class="primary" onclick="revealMain()">OPEN YOUR WORLD ✨</button>
+  </div>
+</div>
+
+<!-- WEBSITE -->
+
+<div class="main" id="main">
+
+  <div class="controls">
+    <button class="control" aria-label="Settings" title="Settings" onclick="toggleSettings()">⚙️</button>
+    <button class="control" aria-label="Choose theme" title="Choose theme" onclick="toggleThemePanel()">🎨</button>
+    <button class="control" aria-label="Restart" title="Restart" onclick="resetAll()">↻</button>
+  </div>
+
+  <div class="panel" id="settings">
+    <h3>⚙️ SETTINGS</h3>
+    <button onclick="toggleSound()" id="soundBtn">🔊 Sound ON</button>
+    <button onclick="toggleSettings()">CLOSE ✕</button>
+  </div>
+
+  <div class="panel theme-panel" id="themePanel">
+    <h3>🎨 CHOOSE THEME</h3>
+    <div class="theme-list" id="themePanelList"></div>
+  </div>
+
+  <div class="doodles">
+    <div class="doodle d1">🎀</div><div class="doodle d2">🦋</div>
+    <div class="doodle d3">🌸</div><div class="doodle d4">💕</div>
+    <div class="doodle d5">♡</div><div class="doodle d6">✿</div>
+    <div class="doodle d7">✨</div><div class="doodle d8">💗</div>
+  </div>
+
+  <div class="content">
+    <span class="crown">👑</span>
+    <h1 class="name" id="displayName">YOUR NAME</h1>
+    <div class="subtitle" id="subtitle">MADE SPECIALLY FOR YOU 💗</div>
+    <div class="personal-message" id="personalMessage">YOUR WORLD. YOUR MAGIC.</div>
+  </div>
+
+  <!-- GAME MENU -->
+
+  <button class="game-launcher" id="gameLauncher" aria-label="Open games"
+    aria-controls="gameMenu" aria-expanded="false" title="Open games"
+    onclick="toggleGameMenu()">🎮</button>
+
+  <div class="game-menu" id="gameMenu">
+    <div class="game-menu-heading">
+      <h2 id="gameTitle">💗 HEART RUSH 💗</h2>
+      <button class="game-menu-close" aria-label="Close games menu"
+        onclick="closeGameMenu()">✕</button>
+    </div>
+    <p id="menuDescription">Catch rare hearts. Avoid bombs. Beat your best score!</p>
+    <div class="menu-buttons">
+      <button class="game-btn" onclick="startGame()">▶ PLAY GAME</button>
+      <button class="game-btn secondary" onclick="showInfo()">ⓘ INFO</button>
+      <button class="game-btn secondary" onclick="showHistory()">🏆 HISTORY</button>
+    </div>
+    <p>BEST SCORE: <strong id="bestScore">0</strong> ⭐</p>
+  </div>
+
+  <!-- GAME -->
+
+  <div class="game-screen" id="gameScreen">
+    <div class="game-info">
+      <span>⭐ <b id="gameScore">0</b></span>
+      <span>⚡ <b id="gameLevel">1</b></span>
+      <span id="gameLives">❤️❤️❤️</span>
+    </div>
+    <div class="arena" id="arena">
+      <div class="ground"></div>
+    </div>
+    <div class="message" id="gameMessage">Catch hearts. Avoid bombs!</div>
+    <button class="game-btn secondary" onclick="endGame()">QUIT GAME</button>
+  </div>
+
+  <!-- INFO -->
+
+  <div class="modal" id="infoModal">
+    <div class="modal-box">
+      <h2>ⓘ GAME INFORMATION</h2>
+      <p>Welcome to <b id="infoGameName">Heart Rush</b>! Catch hearts to score points. Rare hearts give more points.</p>
+      <div class="item-row"><span>❤️ Red heart</span><strong>+1</strong></div>
+      <div class="item-row"><span>💙 Blue heart</span><strong>+2</strong></div>
+      <div class="item-row"><span>🤍 White heart</span><strong>+5</strong></div>
+      <div class="item-row"><span>🖤 Black heart</span><strong>+10</strong></div>
+      <div class="item-row"><span>💣 Bomb</span><strong>-1 life</strong></div>
+      <p>❤️ You get 3 lives. Missing a heart or clicking a bomb costs one life.</p>
+      <p>⚡ Every 10 points increases the falling speed.</p>
+      <button class="game-btn close-btn" onclick="closeModals()">GOT IT 💗</button>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+
+  <div class="modal" id="historyModal">
+    <div class="modal-box">
+      <h2>🏆 GAME HISTORY</h2>
+      <div id="historyList"></div>
+      <button class="clear-btn" onclick="clearHistory()">CLEAR HISTORY</button>
+      <button class="game-btn close-btn" onclick="closeModals()">CLOSE</button>
+    </div>
+  </div>
+
+  <!-- GAME OVER -->
+
+  <div class="modal" id="overModal">
+    <div class="modal-box" style="text-align:center">
+      <h2>💔 GAME OVER</h2>
+      <p id="overMessage">Your final score</p>
+      <h1 id="finalScore" style="font-size:50px;color:var(--light)">0</h1>
+      <p id="newRecord"></p>
+      <button class="game-btn" onclick="startGame()">↻ START AGAIN</button>
+      <button class="game-btn secondary" onclick="returnToMenu()">MAIN MENU</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+
+/* THEMES */
+
+const themes={
+  pink:{
+    main:"#ff65aa",light:"#ffd1e6",dark:"#a82b70",bg:"#17091c",
+    surface:"rgba(30,8,35,.94)",surfaceStrong:"rgba(60,12,52,.96)",
+    scene:"radial-gradient(ellipse at 18% 20%,#5d1b50 0,transparent 42%),radial-gradient(ellipse at 85% 78%,#a82b70 0,transparent 38%),#17091c"
+  },
+  purple:{
+    main:"#b56aff",light:"#e5c5ff",dark:"#60259c",bg:"#16072c",
+    surface:"rgba(23,8,43,.95)",surfaceStrong:"rgba(57,24,91,.96)",
+    scene:"radial-gradient(ellipse at 18% 18%,#56237b 0,transparent 42%),radial-gradient(ellipse at 85% 75%,#31205e 0,transparent 42%),#100821"
+  },
+  blue:{
+    main:"#52aaff",light:"#d2edff",dark:"#2366a5",bg:"#061b38",
+    surface:"rgba(5,22,44,.95)",surfaceStrong:"rgba(13,44,74,.97)",
+    scene:"radial-gradient(ellipse at 80% 10%,#164e83 0,transparent 40%),radial-gradient(ellipse at 10% 85%,#0a4970 0,transparent 38%),#061b38"
+  },
+  red:{
+    main:"#ff526f",light:"#ffd0d7",dark:"#a51e3b",bg:"#260812",
+    surface:"rgba(35,7,18,.95)",surfaceStrong:"rgba(74,14,31,.97)",
+    scene:"radial-gradient(ellipse at 55% 22%,#741e39 0,transparent 45%),radial-gradient(ellipse at 5% 90%,#491328 0,transparent 40%),#260812"
+  },
+  gold:{
+    main:"#dcae35",light:"#fff0b1",dark:"#80510d",bg:"#251706",
+    surface:"rgba(38,25,7,.95)",surfaceStrong:"rgba(77,51,13,.97)",
+    scene:"radial-gradient(ellipse at 50% 5%,#766022 0,transparent 40%),radial-gradient(ellipse at 90% 90%,#53320a 0,transparent 42%),#251706"
+  },
+  black:{
+    main:"#999999",light:"#eeeeee",dark:"#454545",bg:"#090909",
+    surface:"rgba(12,12,14,.97)",surfaceStrong:"rgba(38,38,42,.98)",
+    scene:"radial-gradient(ellipse at 50% 15%,#393939 0,transparent 38%),radial-gradient(ellipse at 15% 90%,#222 0,transparent 40%),#090909"
+  },
+  emerald:{
+    main:"#40d98b",light:"#d0ffe5",dark:"#126b4a",bg:"#061c17",
+    surface:"rgba(5,29,21,.95)",surfaceStrong:"rgba(14,68,46,.97)",
+    scene:"radial-gradient(ellipse at 15% 85%,#135b3c 0,transparent 42%),radial-gradient(ellipse at 85% 15%,#164b36 0,transparent 38%),#061c17"
+  },
+  teal:{
+    main:"#29d3c4",light:"#c6fff7",dark:"#087d82",bg:"#041c27",
+    surface:"rgba(4,26,34,.95)",surfaceStrong:"rgba(9,66,73,.97)",
+    scene:"radial-gradient(ellipse at 50% 100%,#087d82 0,transparent 45%),radial-gradient(ellipse at 90% 10%,#125262 0,transparent 38%),#041c27"
+  },
+  orange:{
+    main:"#ff8b38",light:"#ffe2b7",dark:"#ae4d13",bg:"#2a1107",
+    surface:"rgba(42,17,7,.95)",surfaceStrong:"rgba(88,39,12,.97)",
+    scene:"radial-gradient(ellipse at 50% 0%,#9a4a16 0,transparent 42%),radial-gradient(ellipse at 5% 90%,#6b2910 0,transparent 40%),#2a1107"
+  },
+  mint:{
+    main:"#86e6c1",light:"#e0fff3",dark:"#318b75",bg:"#09211f",
+    surface:"rgba(7,31,29,.95)",surfaceStrong:"rgba(21,77,66,.97)",
+    scene:"radial-gradient(ellipse at 15% 15%,#286c61 0,transparent 40%),radial-gradient(ellipse at 90% 85%,#164a4a 0,transparent 42%),#09211f"
+  },
+  sunset:{
+    main:"#ff6b4a",light:"#ffd6b0",dark:"#a53557",bg:"#220c24",
+    surface:"rgba(39,10,31,.95)",surfaceStrong:"rgba(91,25,47,.97)",
+    scene:"radial-gradient(ellipse at 50% 100%,#c05238 0,transparent 45%),radial-gradient(ellipse at 80% 15%,#63234f 0,transparent 40%),#220c24"
+  },
+  lavender:{
+    main:"#c49bff",light:"#f0e2ff",dark:"#7150a7",bg:"#170e30",
+    surface:"rgba(24,13,48,.95)",surfaceStrong:"rgba(62,43,102,.97)",
+    scene:"radial-gradient(ellipse at 25% 15%,#51417f 0,transparent 42%),radial-gradient(ellipse at 85% 85%,#44305f 0,transparent 40%),#170e30"
+  }
+};
+
+let selectedTheme="pink";
+let playerName="";
+let audio=null;
+let soundOn=true;
+let introTimer=null;
+let typingTimer=null;
+
+function applyTheme(theme) {
+  selectedTheme=theme;
+  const colors=themes[theme];
+  const root=document.documentElement;
+  root.style.setProperty("--main",colors.main);
+  root.style.setProperty("--light",colors.light);
+  root.style.setProperty("--dark",colors.dark);
+  root.style.setProperty("--bg",colors.bg);
+  root.style.setProperty("--surface",colors.surface);
+  root.style.setProperty("--surface-strong",colors.surfaceStrong);
+  root.style.setProperty("--scene",colors.scene);
+}
+
+function selectTheme(theme) {
+  selectedTheme=theme;
+  document.querySelectorAll(".theme-choice").forEach(button=>{
+    button.classList.toggle("selected",button.dataset.theme===theme);
+    button.setAttribute("aria-pressed",button.dataset.theme===theme);
+  });
+  document.getElementById("selectedThemeLabel").textContent=
+    theme.charAt(0).toUpperCase()+theme.slice(1)+" ▾";
+  applyTheme(theme);
+  closeThemeMenu();
+}
+
+function toggleThemeMenu() {
+  const picker=document.getElementById("themePicker");
+  const isOpen=picker.classList.toggle("open");
+  document.getElementById("themeTrigger").setAttribute("aria-expanded",isOpen);
+}
+
+function closeThemeMenu() {
+  document.getElementById("themePicker").classList.remove("open");
+  document.getElementById("themeTrigger").setAttribute("aria-expanded","false");
+}
+
+function toggleThemeView() {
+  const button=document.getElementById("themeViewToggle");
+  const isGrid=!document.getElementById("themeOptions").classList.contains("grid-view");
+  document.getElementById("themeOptions").classList.toggle("grid-view",isGrid);
+  const nextView=isGrid?"list":"grid";
+  button.textContent=isGrid?"☷":"▦";
+  button.setAttribute("aria-label","Switch to "+nextView+" view");
+  button.title="Switch to "+nextView+" view";
+  button.setAttribute("aria-pressed",isGrid);
+}
+
+/* CREATE PERSONAL WORLD */
+
+function createWorld() {
+  const input=document.getElementById("visitorName");
+  const name=input.value.trim();
+
+  if(!name) {
+    document.getElementById("setupError").textContent="Please enter your name first!";
+    input.focus();
+    return;
+  }
+
+  playerName=name.slice(0,22);
+
+  localStorage.setItem("personalWorldName",playerName);
+  localStorage.setItem("personalWorldTheme",selectedTheme);
+
+  applyPersonalization();
+  document.getElementById("setup").style.display="none";
+  document.getElementById("intro").classList.remove("hide");
+
+  playSound("start");
+}
+
+function applyPersonalization() {
+  document.getElementById("displayName").textContent=playerName;
+  document.getElementById("subtitle").textContent="MADE SPECIALLY FOR YOU 💗";
+  document.getElementById("personalMessage").textContent=
+    playerName.toUpperCase()+"'S WORLD. "+ "YOUR MAGIC.";
+
+  document.getElementById("gameTitle").textContent=
+    "💗 "+playerName+"'S HEART RUSH 💗";
+
+  document.getElementById("menuDescription").textContent=
+    "A special game made for "+playerName+"!";
+
+  document.getElementById("infoGameName").textContent=
+    playerName+"'s Heart Rush";
+
+  document.getElementById("overMessage").textContent=
+    playerName+", your final score is:";
+
+  applyTheme(selectedTheme);
+  updateBestScore();
+}
+
+/* LOAD SAVED PERSONALIZATION */
+
+function loadPersonalization() {
+  const savedName=localStorage.getItem("personalWorldName");
+  const savedTheme=localStorage.getItem("personalWorldTheme");
+
+  if(savedName) {
+    playerName=savedName;
+    selectedTheme=themes[savedTheme]?savedTheme:"pink";
+    applyPersonalization();
+    document.getElementById("setup").style.display="none";
+    document.getElementById("intro").classList.remove("hide");
+  } else {
+    document.getElementById("setup").style.display="flex";
+  }
+
+  selectTheme(selectedTheme);
+}
+
+/* AUDIO */
+
+function tone(freq,duration=.2,volume=.06) {
+  if(!soundOn) return;
+  audio=audio || new (window.AudioContext || window.webkitAudioContext)();
+  if(audio.state==="suspended") audio.resume();
+
+  const osc=audio.createOscillator();
+  const gain=audio.createGain();
+
+  osc.type="sine";
+  osc.frequency.value=freq;
+  gain.gain.setValueAtTime(volume,audio.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);
+
+  osc.connect(gain);
+  gain.connect(audio.destination);
+  osc.start();
+  osc.stop(audio.currentTime+duration);
+}
+
+function playSound(type) {
+  if(type==="catch") {
+    tone(900,.15,.08);
+    setTimeout(()=>tone(1300,.2,.06),70);
+  }
+  if(type==="bomb") {
+    tone(150,.4,.1);
+    setTimeout(()=>tone(80,.3,.08),100);
+  }
+  if(type==="miss") tone(280,.25,.07);
+  if(type==="start") {
+    tone(500,.2);
+    setTimeout(()=>tone(800,.3),120);
+  }
+  if(type==="over") {
+    tone(400,.5);
+    setTimeout(()=>tone(200,.6),180);
+  }
+}
+
+function toggleSound() {
+  soundOn=!soundOn;
+  document.getElementById("soundBtn").textContent=
+    soundOn?"🔊 Sound ON":"🔇 Sound OFF";
+  if(soundOn) tone(880);
+}
+
+/* INTRO */
+
+function startIntro() {
+  if(!playerName) return;
+  if(audio && audio.state==="suspended") audio.resume();
+  playSound("start");
+  clearTimeout(introTimer);
+  clearTimeout(typingTimer);
+  const intro=document.getElementById("intro");
+  intro.classList.remove("hide","reveal");
+  intro.classList.add("show-note");
+  document.getElementById("main").style.display="block";
+  createParticles();
+  typeIntroMessage();
+}
+
+function typeIntroMessage() {
+  const elements=Array.from(document.querySelectorAll(".sister-note .typewriter"));
+  elements.forEach(element=>{
+    const text=element.dataset.fullText || element.textContent;
+    element.dataset.fullText=text;
+    element.setAttribute("aria-label",text);
+    element.textContent="";
+    element.classList.remove("typing");
+  });
+
+  let elementIndex=0;
+  function typeNextElement() {
+    if(elementIndex>=elements.length) {
+      typingTimer=null;
+      introTimer=setTimeout(revealMain,3200);
+      return;
+    }
+
+    const element=elements[elementIndex++];
+    const characters=Array.from(element.dataset.fullText);
+    let characterIndex=0;
+    element.classList.add("typing");
+
+    function typeCharacter() {
+      if(characterIndex>=characters.length) {
+        element.classList.remove("typing");
+        typingTimer=setTimeout(typeNextElement,220);
+        return;
+      }
+      element.textContent+=characters[characterIndex++];
+      typingTimer=setTimeout(typeCharacter,24);
+    }
+
+    typeCharacter();
+  }
+
+  typeNextElement();
+}
+
+function revealMain() {
+  clearTimeout(introTimer);
+  clearTimeout(typingTimer);
+  introTimer=null;
+  typingTimer=null;
+  document.getElementById("intro").classList.add("reveal");
+}
+
+function createParticles() {
+  document.querySelectorAll(".particle").forEach(p=>p.remove());
+  const icons=["✨","💗","♡","🌸","✦","💕","🎀"];
+
+  for(let i=0;i<35;i++) {
+    const p=document.createElement("div");
+    p.className="particle";
+    p.textContent=icons[Math.floor(Math.random()*icons.length)];
+    p.style.left=Math.random()*100+"vw";
+    p.style.bottom="-30px";
+    p.style.fontSize=(12+Math.random()*18)+"px";
+    p.style.animationDuration=(5+Math.random()*7)+"s";
+    p.style.animationDelay=Math.random()*7+"s";
+    document.getElementById("main").appendChild(p);
+  }
+}
+
+/* SETTINGS AND RESET */
+
+function toggleSettings() {
+  document.getElementById("themePanel").classList.remove("open");
+  document.getElementById("settings").classList.toggle("open");
+}
+
+function toggleThemePanel() {
+  document.getElementById("settings").classList.remove("open");
+  document.getElementById("themePanel").classList.toggle("open");
+}
+
+function buildThemePanel() {
+  const list=document.getElementById("themePanelList");
+  document.querySelectorAll(".theme-choice").forEach(option=>{
+    const button=document.createElement("button");
+    button.textContent=option.textContent.trim();
+    button.addEventListener("click",()=>changeTheme(option.dataset.theme));
+    list.appendChild(button);
+  });
+}
+
+function changeTheme(theme) {
+  selectTheme(theme);
+  localStorage.setItem("personalWorldTheme",theme);
+  document.getElementById("themePanel").classList.remove("open");
+  tone(880);
+}
+
+function resetAll() {
+  if(gameRunning) finishGame();
+  closeModals();
+  document.getElementById("settings").classList.remove("open");
+  document.getElementById("themePanel").classList.remove("open");
+  closeGameMenu();
+  document.getElementById("main").style.display="none";
+  clearTimeout(introTimer);
+  clearTimeout(typingTimer);
+  introTimer=null;
+  typingTimer=null;
+  const intro=document.getElementById("intro");
+  intro.classList.remove("show-note","reveal");
+  intro.classList.add("hide");
+  document.getElementById("setup").style.display="flex";
+  document.getElementById("visitorName").value=playerName;
+  document.getElementById("setupError").textContent="";
+  document.querySelectorAll(".particle").forEach(p=>p.remove());
+}
+
+/* MODALS */
+
+function showInfo() {
+  document.getElementById("infoModal").style.display="flex";
+}
+function showHistory() {
+  renderHistory();
+  document.getElementById("historyModal").style.display="flex";
+}
+function closeModals() {
+  document.querySelectorAll(".modal").forEach(m=>m.style.display="none");
+}
+function returnToMenu() {
+  closeModals();
+  document.getElementById("gameScreen").style.display="none";
+  closeGameMenu();
+}
+
+/* GAME */
+
+let score=0,lives=3,gameRunning=false;
+let spawnTimer=null;
+let activeItems=new Set();
+const arena=document.getElementById("arena");
+
+const heartTypes=[
+  {icon:"❤️",points:1,weight:55},
+  {icon:"💙",points:2,weight:25},
+  {icon:"🤍",points:5,weight:14},
+  {icon:"🖤",points:10,weight:6}
+];
+
+function updateUI() {
+  document.getElementById("gameScore").textContent=score;
+  document.getElementById("gameLives").textContent=
+    "❤️".repeat(lives)+"🖤".repeat(3-lives);
+  document.getElementById("gameLevel").textContent=
+    1+Math.floor(score/10);
+}
+
+function getBestScore() {
+  return Number(localStorage.getItem("best_"+playerName)||0);
+}
+
+function updateBestScore() {
+  document.getElementById("bestScore").textContent=getBestScore();
+}
+
+function toggleGameMenu() {
+  const menu=document.getElementById("gameMenu");
+  const launcher=document.getElementById("gameLauncher");
+  const isOpen=menu.classList.toggle("open");
+  launcher.style.display=isOpen?"none":"block";
+  launcher.setAttribute("aria-expanded",isOpen);
+}
+
+function closeGameMenu() {
+  document.getElementById("gameMenu").classList.remove("open");
+  const launcher=document.getElementById("gameLauncher");
+  launcher.style.display="block";
+  launcher.setAttribute("aria-expanded","false");
+}
+
+function startGame() {
+  clearTimeout(spawnTimer);
+  clearAllItems();
+  closeModals();
+  closeGameMenu();
+
+  score=0;lives=3;gameRunning=true;
+  document.getElementById("gameLauncher").style.display="none";
+  document.getElementById("gameScreen").style.display="block";
+  document.getElementById("gameMessage").textContent=
+    "Catch hearts. Avoid bombs!";
+  updateUI();
+  playSound("start");
+  spawnItem();
+  scheduleNextSpawn();
+}
+
+function chooseHeart() {
+  const total=heartTypes.reduce((sum,h)=>sum+h.weight,0);
+  let random=Math.random()*total;
+  for(const h of heartTypes) {
+    random-=h.weight;
+    if(random<0) return h;
+  }
+  return heartTypes[0];
+}
+
+function fallDuration() {
+  return Math.max(850,3500-score*35);
+}
+function spawnDelay() {
+  return Math.max(350,1050-score*7);
+}
+
+function scheduleNextSpawn() {
+  clearTimeout(spawnTimer);
+  if(!gameRunning) return;
+  spawnTimer=setTimeout(()=>{
+    spawnItem();
+    scheduleNextSpawn();
+  },spawnDelay());
+}
+
+function spawnItem() {
+  if(!gameRunning) return;
+
+  const isBomb=Math.random()<.17;
+  const item=document.createElement("div");
+  item.className="falling";
+
+  let points=0;
+
+  if(isBomb) {
+    item.textContent="💣";
+    item.style.fontSize="43px";
+  } else {
+    const heart=chooseHeart();
+    item.textContent=heart.icon;
+    item.style.fontSize="37px";
+    points=heart.points;
+  }
+
+  item.style.left=(12+Math.random()*(arena.clientWidth-24))+"px";
+  arena.appendChild(item);
+
+  const duration=fallDuration();
+  item.style.transitionDuration=duration+"ms";
+  const data={element:item,timer:null};
+  activeItems.add(data);
+
+  item.addEventListener("pointerdown",event=>{
+    event.preventDefault();
+    if(!gameRunning || !activeItems.has(data)) return;
+
+    clearTimeout(data.timer);
+    activeItems.delete(data);
+
+    if(isBomb) {
+      burstEffect(item,"💥");
+      item.remove();
+      loseLife("bomb");
+    } else {
+      score+=points;
+      updateUI();
+      burstEffect(item,"✨");
+      item.remove();
+      playSound("catch");
+      document.getElementById("gameMessage").textContent=
+        "Great catch! +"+points+" points!";
+    }
+  });
+
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{
+      if(!item.isConnected) return;
+      item.style.top=(arena.clientHeight-40)+"px";
+      data.timer=setTimeout(()=>{
+        if(!activeItems.has(data)) return;
+        activeItems.delete(data);
+        item.remove();
+        if(!isBomb) loseLife("miss");
+      },duration);
+    });
+  });
+}
+
+function burstEffect(item,icon) {
+  const rect=item.getBoundingClientRect();
+  const bounds=arena.getBoundingClientRect();
+  const x=rect.left-bounds.left+rect.width/2;
+  const y=rect.top-bounds.top+rect.height/2;
+  const icons=icon==="💥"?["💥","🔥","✨"]:["💗","✨","💕","✦","🌸"];
+
+  for(let i=0;i<12;i++) {
+    const p=document.createElement("div");
+    p.className="burst";
+    p.textContent=icons[Math.floor(Math.random()*icons.length)];
+    p.style.left=x+"px";
+    p.style.top=y+"px";
+    const angle=Math.random()*Math.PI*2;
+    const distance=30+Math.random()*65;
+    p.style.setProperty("--dx",Math.cos(angle)*distance+"px");
+    p.style.setProperty("--dy",Math.sin(angle)*distance+"px");
+    arena.appendChild(p);
+    setTimeout(()=>p.remove(),600);
+  }
+}
+
+function loseLife(reason) {
+  if(!gameRunning) return;
+  lives--;
+  updateUI();
+
+  if(reason==="bomb") {
+    playSound("bomb");
+    document.getElementById("gameMessage").textContent="BOOM! Bomb hit! 💣";
+  } else {
+    playSound("miss");
+    document.getElementById("gameMessage").textContent="You missed a heart! 💔";
+  }
+
+  if(lives<=0) finishGame();
+}
+
+function clearAllItems() {
+  activeItems.forEach(data=>{
+    clearTimeout(data.timer);
+    data.element.remove();
+  });
+  activeItems.clear();
+  arena.querySelectorAll(".burst").forEach(p=>p.remove());
+}
+
+function endGame() {
+  if(gameRunning) finishGame();
+}
+
+function finishGame() {
+  if(!gameRunning) return;
+  gameRunning=false;
+  clearTimeout(spawnTimer);
+  spawnTimer=null;
+  clearAllItems();
+
+  const oldBest=getBestScore();
+  const newRecord=score>oldBest;
+
+  if(newRecord) localStorage.setItem("best_"+playerName,score);
+  saveHistory(score);
+
+  playSound("over");
+
+  document.getElementById("finalScore").textContent=score;
+  document.getElementById("newRecord").textContent=
+    newRecord && score>0?"🏆 NEW HIGH SCORE!":"Keep trying, "+playerName+"! 💗";
+
+  document.getElementById("gameScreen").style.display="none";
+  document.getElementById("overModal").style.display="flex";
+  updateBestScore();
+}
+
+/* HISTORY */
+
+function historyKey() {
+  return "history_"+playerName;
+}
+
+function getHistory() {
+  try {
+    return JSON.parse(localStorage.getItem(historyKey())||"[]");
+  } catch {
+    return [];
+  }
+}
+
+function saveHistory(finalScore) {
+  const history=getHistory();
+  history.unshift({
+    score:finalScore,
+    date:new Date().toLocaleString()
+  });
+  localStorage.setItem(historyKey(),JSON.stringify(history.slice(0,20)));
+}
+
+function renderHistory() {
+  const list=document.getElementById("historyList");
+  list.innerHTML="";
+  const history=getHistory();
+
+  if(!history.length) {
+    list.textContent="No games played yet. Play your first game! 💗";
+    return;
+  }
+
+  history.forEach((game,index)=>{
+    const row=document.createElement("div");
+    row.className="history-row";
+    const date=document.createElement("span");
+    date.textContent="#"+(index+1)+" "+game.date;
+    const points=document.createElement("strong");
+    points.textContent=game.score+" ⭐";
+    row.append(date,points);
+    list.appendChild(row);
+  });
+}
+
+function clearHistory() {
+  if(!confirm("Clear "+playerName+"'s game history?")) return;
+  localStorage.removeItem(historyKey());
+  renderHistory();
+}
+
+/* START */
+
+buildThemePanel();
+loadPersonalization();
+updateUI();
+
+</script>
+</body>
+</html>
