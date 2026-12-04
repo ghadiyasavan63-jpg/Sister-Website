@@ -265,12 +265,37 @@ button {cursor:pointer}
   width:30px;height:30px;border:1px solid var(--light);
   border-radius:50%;color:white;background:var(--surface-strong);
 }
-.game-options {display:grid;gap:10px}
+.game-options {display:grid;gap:8px}
 .game-option {
-  padding:12px;border:1px solid var(--dark);
+  overflow:hidden;border:1px solid var(--dark);
   border-radius:14px;background:var(--surface-strong);
 }
-.game-option h3 {color:var(--light);margin-bottom:4px}
+.game-option.open {border-color:var(--light);box-shadow:0 0 12px var(--main)}
+.game-option-summary {
+  display:flex;align-items:center;gap:12px;
+  width:100%;padding:10px 12px;border:0;
+  color:white;background:transparent;text-align:left;
+}
+.game-icon {width:38px;text-align:center;font-size:28px}
+.game-summary-copy {display:grid;gap:3px;min-width:0}
+.game-summary-copy strong {overflow-wrap:anywhere;color:var(--light);font-size:15px}
+.game-summary-score {color:#ddd;font-size:12px}
+.game-chevron {margin-left:auto;color:var(--light);font-size:19px}
+.game-details {display:none;padding:0 12px 12px}
+.game-option.open .game-details {display:block}
+.game-details-top {display:flex;align-items:flex-start;gap:8px;text-align:left}
+.game-details-top p {flex:1}
+.game-info-button {
+  flex:0 0 32px;width:32px;height:32px;margin-top:3px;
+  border:1px solid var(--light);border-radius:50%;
+  color:var(--light);background:var(--surface);font-weight:bold;
+}
+.game-play-action {display:block;width:min(100%,220px);margin:8px auto}
+.game-history-action {
+  display:block;margin:8px auto 0;padding:7px 14px;
+  border:1px solid var(--light);border-radius:20px;
+  color:white;background:transparent;
+}
 .game-menu p {font-size:13px;color:#ddd;margin:10px 0}
 .menu-buttons {display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .game-btn {
@@ -376,13 +401,24 @@ button {cursor:pointer}
   color:white;padding:9px 15px;border-radius:20px;
 }
 .particle {
-  position:absolute;pointer-events:none;
+  position:absolute;z-index:1;pointer-events:none;
   animation:rise linear infinite;
+}
+.particle-phrase {
+  color:var(--light);font-size:clamp(10px,2.4vw,14px);
+  font-weight:bold;letter-spacing:1px;white-space:nowrap;
+  text-shadow:0 0 10px var(--main);
+  animation-name:risePhrase;
 }
 @keyframes rise {
   from {transform:translateY(0);opacity:0}
   20% {opacity:1}
   to {transform:translateY(-110vh);opacity:0}
+}
+@keyframes risePhrase {
+  from {transform:translate(-50%,0);opacity:0}
+  20%,70% {opacity:.55}
+  to {transform:translate(-50%,-110vh);opacity:0}
 }
 @keyframes float {
   0%,100%{transform:translateY(0)}
@@ -522,21 +558,45 @@ button {cursor:pointer}
         onclick="closeGameMenu()">✕</button>
     </div>
     <div class="game-options">
-      <section class="game-option">
-        <h3 id="gameTitle">💗 HEART RUSH 💗</h3>
-        <p id="menuDescription">Catch rare hearts. Avoid bombs. Beat your best score!</p>
-        <div class="menu-buttons">
-          <button class="game-btn" onclick="startGame()">▶ PLAY GAME</button>
-          <button class="game-btn secondary" onclick="showInfo()">ⓘ INFO</button>
-          <button class="game-btn secondary" onclick="showHistory()">🏆 HISTORY</button>
+      <section class="game-option" id="rushGameOption">
+        <button class="game-option-summary" aria-expanded="false"
+          aria-controls="rushGameDetails" onclick="toggleGameDetails('rush')">
+          <span class="game-icon">💗</span>
+          <span class="game-summary-copy">
+            <strong id="gameTitle">HEART RUSH</strong>
+            <small class="game-summary-score">BEST <b id="bestScore">0</b> ⭐</small>
+          </span>
+          <span class="game-chevron">⌄</span>
+        </button>
+        <div class="game-details" id="rushGameDetails">
+          <div class="game-details-top">
+            <p id="menuDescription">Catch rare hearts. Avoid bombs. Beat your best score!</p>
+            <button class="game-info-button" aria-label="Heart Rush information"
+              title="Heart Rush information" onclick="showInfo()">i</button>
+          </div>
+          <button class="game-btn game-play-action" onclick="startGame()">▶ PLAY</button>
+          <button class="game-history-action" onclick="showHistory('rush')">🏆 HISTORY</button>
         </div>
-        <p>BEST SCORE: <strong id="bestScore">0</strong> ⭐</p>
       </section>
-      <section class="game-option">
-        <h3>💖 HEART CARROM</h3>
-        <p>Flick the striker to pocket colorful hearts. Each has a different value and glide.</p>
-        <button class="game-btn" onclick="startCarromGame()">▶ PLAY HEART CARROM</button>
-        <p>BEST SCORE: <strong id="carromBestScore">0</strong> ⭐</p>
+      <section class="game-option" id="carromGameOption">
+        <button class="game-option-summary" aria-expanded="false"
+          aria-controls="carromGameDetails" onclick="toggleGameDetails('carrom')">
+          <span class="game-icon">💖</span>
+          <span class="game-summary-copy">
+            <strong>HEART CARROM</strong>
+            <small class="game-summary-score">BEST <b id="carromBestScore">0</b> ⭐</small>
+          </span>
+          <span class="game-chevron">⌄</span>
+        </button>
+        <div class="game-details" id="carromGameDetails">
+          <div class="game-details-top">
+            <p>Flick the striker to pocket colorful hearts. Each has a different value and glide.</p>
+            <button class="game-info-button" aria-label="Heart Carrom information"
+              title="Heart Carrom information" onclick="showCarromInfo()">i</button>
+          </div>
+          <button class="game-btn game-play-action" onclick="startCarromGame()">▶ PLAY</button>
+          <button class="game-history-action" onclick="showHistory('carrom')">🏆 HISTORY</button>
+        </div>
       </section>
     </div>
   </div>
@@ -583,13 +643,26 @@ button {cursor:pointer}
     <div class="modal-box">
       <h2>ⓘ GAME INFORMATION</h2>
       <p>Welcome to <b id="infoGameName">Heart Rush</b>! Catch hearts to score points. Rare hearts give more points.</p>
-      <div class="item-row"><span>❤️ Red heart</span><strong>+1</strong></div>
-      <div class="item-row"><span>💙 Blue heart</span><strong>+2</strong></div>
-      <div class="item-row"><span>🤍 White heart</span><strong>+5</strong></div>
-      <div class="item-row"><span>🖤 Black heart</span><strong>+10</strong></div>
+      <div class="item-row"><span>❤️ Ruby</span><strong>+1</strong></div>
+      <div class="item-row"><span>💙 Sapphire</span><strong>+2</strong></div>
+      <div class="item-row"><span>🤍 Pearl</span><strong>+5</strong></div>
+      <div class="item-row"><span>🖤 Onyx</span><strong>+10</strong></div>
       <div class="item-row"><span>💣 Bomb</span><strong>-1 life</strong></div>
       <p>❤️ You get 3 lives. Missing a heart or clicking a bomb costs one life.</p>
       <p>⚡ Every 10 points increases the falling speed.</p>
+      <button class="game-btn close-btn" onclick="closeModals()">GOT IT 💗</button>
+    </div>
+  </div>
+
+  <div class="modal" id="carromInfoModal">
+    <div class="modal-box">
+      <h2>ⓘ HEART CARROM</h2>
+      <p>Drag the striker backward and release to shoot hearts toward the pocket at the top.</p>
+      <div class="item-row"><span>❤️ Ruby — steady</span><strong>+1</strong></div>
+      <div class="item-row"><span>💙 Sapphire — smooth glide</span><strong>+2</strong></div>
+      <div class="item-row"><span>🤍 Pearl — bouncy</span><strong>+5</strong></div>
+      <div class="item-row"><span>🖤 Onyx — very sensitive</span><strong>+10</strong></div>
+      <p>The pocket starts four hearts wide and shrinks every 10 points, but never too small for a heart. Pocketed hearts return in random colors.</p>
       <button class="game-btn close-btn" onclick="closeModals()">GOT IT 💗</button>
     </div>
   </div>
@@ -598,7 +671,7 @@ button {cursor:pointer}
 
   <div class="modal" id="historyModal">
     <div class="modal-box">
-      <h2>🏆 GAME HISTORY</h2>
+      <h2 id="historyTitle">🏆 GAME HISTORY</h2>
       <div id="historyList"></div>
       <button class="clear-btn" onclick="clearHistory()">CLEAR HISTORY</button>
       <button class="game-btn close-btn" onclick="closeModals()">CLOSE</button>
@@ -771,14 +844,10 @@ function applyPersonalization() {
   document.getElementById("personalMessage").textContent=
     playerName.toUpperCase()+"'S WORLD. "+ "YOUR MAGIC.";
 
-  document.getElementById("gameTitle").textContent=
-    "💗 "+playerName+"'S HEART RUSH 💗";
-
+  document.getElementById("gameTitle").textContent="HEART RUSH";
   document.getElementById("menuDescription").textContent=
-    "A special game made for "+playerName+"!";
-
-  document.getElementById("infoGameName").textContent=
-    playerName+"'s Heart Rush";
+    "Catch rare hearts. Avoid bombs. Beat your best score!";
+  document.getElementById("infoGameName").textContent="Heart Rush";
 
   document.getElementById("overMessage").textContent=
     playerName+", your final score is:";
@@ -921,15 +990,28 @@ function revealMain() {
 function createParticles() {
   document.querySelectorAll(".particle").forEach(p=>p.remove());
   const icons=["✨","💗","♡","🌸","✦","💕","🎀"];
+  const phrases=[
+    "BEST SIS EVER","MY FOREVER SIS","SISTERS, ALWAYS",
+    "LOVE YOU FOREVER","MY SISTER, MY FRIEND","FOREVER BY MY SIDE"
+  ];
 
   for(let i=0;i<35;i++) {
     const p=document.createElement("div");
     p.className="particle";
-    p.textContent=icons[Math.floor(Math.random()*icons.length)];
-    p.style.left=Math.random()*100+"vw";
+    if(i%6===0) {
+      p.classList.add("particle-phrase");
+      p.textContent=phrases[Math.floor(Math.random()*phrases.length)];
+      p.style.left=(5+Math.random()*90)+"vw";
+      p.style.animationDuration=(12+Math.random()*6)+"s";
+    } else {
+      p.textContent=icons[Math.floor(Math.random()*icons.length)];
+      p.style.left=Math.random()*100+"vw";
+      p.style.animationDuration=(5+Math.random()*7)+"s";
+    }
     p.style.bottom="-30px";
-    p.style.fontSize=(12+Math.random()*18)+"px";
-    p.style.animationDuration=(5+Math.random()*7)+"s";
+    if(!p.classList.contains("particle-phrase")) {
+      p.style.fontSize=(12+Math.random()*18)+"px";
+    }
     p.style.animationDelay=Math.random()*7+"s";
     document.getElementById("main").appendChild(p);
   }
@@ -990,8 +1072,11 @@ function resetAll() {
 function showInfo() {
   document.getElementById("infoModal").style.display="flex";
 }
-function showHistory() {
-  renderHistory();
+function showCarromInfo() {
+  document.getElementById("carromInfoModal").style.display="flex";
+}
+function showHistory(game="rush") {
+  renderHistory(game);
   document.getElementById("historyModal").style.display="flex";
 }
 function closeModals() {
@@ -1075,9 +1160,29 @@ function toggleGameMenu() {
 
 function closeGameMenu() {
   document.getElementById("gameMenu").classList.remove("open");
+  document.querySelectorAll(".game-option").forEach(option=>{
+    option.classList.remove("open");
+    option.querySelector(".game-option-summary").setAttribute("aria-expanded","false");
+    option.querySelector(".game-chevron").textContent="⌄";
+  });
   const launcher=document.getElementById("gameLauncher");
   launcher.style.display="block";
   launcher.setAttribute("aria-expanded","false");
+}
+
+function toggleGameDetails(game) {
+  const selected=document.getElementById(game==="rush"?"rushGameOption":"carromGameOption");
+  const wasOpen=selected.classList.contains("open");
+  document.querySelectorAll(".game-option").forEach(option=>{
+    option.classList.remove("open");
+    option.querySelector(".game-option-summary").setAttribute("aria-expanded","false");
+    option.querySelector(".game-chevron").textContent="⌄";
+  });
+  if(!wasOpen) {
+    selected.classList.add("open");
+    selected.querySelector(".game-option-summary").setAttribute("aria-expanded","true");
+    selected.querySelector(".game-chevron").textContent="⌃";
+  }
 }
 
 function startGame() {
@@ -1250,7 +1355,7 @@ function finishGame() {
   const newRecord=score>oldBest;
 
   if(newRecord) localStorage.setItem("best_"+playerName,score);
-  saveHistory(score);
+  saveHistory(score,"rush");
 
   playSound("over");
 
@@ -1263,36 +1368,436 @@ function finishGame() {
   updateBestScore();
 }
 
-/* HISTORY */
+function startCarromGame() {
+  closeModals();
+  closeGameMenu();
+  document.getElementById("gameScreen").style.display="none";
+  document.getElementById("gameLauncher").style.display="none";
+  document.getElementById("carromScreen").style.display="block";
 
-function historyKey() {
-  return "history_"+playerName;
+  carromRunning=true;
+  carromScore=0;
+  carromShots=0;
+  carromHearts=[];
+  carromPointer=null;
+  carromSpawnTimers.forEach(timer=>clearTimeout(timer));
+  carromSpawnTimers.clear();
+
+  resizeCarromBoard();
+  const largestRadius=Math.max(...carromHeartTypes.map(type=>type.radius));
+  carromHoleRadius=Math.min(largestRadius*4,Math.min(carromWidth,carromHeight)*.22);
+  carromStriker={
+    x:carromWidth/2,y:carromHeight-32,radius:14,
+    vx:0,vy:0,mass:1.2,friction:.984,restitution:.82
+  };
+  for(let i=0;i<4;i++) spawnCarromHeart();
+  updateCarromUI();
+  drawCarromBoard();
+  carromLastFrame=0;
+  carromFrame=requestAnimationFrame(carromLoop);
+  playSound("start");
 }
 
-function getHistory() {
+function chooseCarromHeartType() {
+  const total=carromHeartTypes.reduce((sum,type)=>sum+type.weight,0);
+  let random=Math.random()*total;
+  for(const type of carromHeartTypes) {
+    random-=type.weight;
+    if(random<0) return type;
+  }
+  return carromHeartTypes[0];
+}
+
+function spawnCarromHeart() {
+  if(!carromRunning || carromHearts.length>=6) return;
+
+  const type=chooseCarromHeartType();
+  const holeY=carromHoleRadius+8;
+  let minY=holeY+carromHoleRadius+type.radius+12;
+  if(minY>carromHeight-type.radius-40) minY=carromHeight*.45;
+  const maxY=Math.max(minY+12,carromHeight-type.radius-40);
+  let position=null;
+
+  for(let attempt=0;attempt<30;attempt++) {
+    const candidate={
+      x:type.radius+12+Math.random()*Math.max(1,carromWidth-type.radius*2-24),
+      y:minY+Math.random()*(maxY-minY)
+    };
+    const clear=carromHearts.every(heart=>
+      Math.hypot(candidate.x-heart.x,candidate.y-heart.y)>
+        type.radius+heart.radius+8
+    );
+    if(clear) {
+      position=candidate;
+      break;
+    }
+  }
+
+  if(!position) {
+    position={
+      x:carromWidth/2+(Math.random()-.5)*carromWidth*.45,
+      y:carromHeight*.58
+    };
+  }
+
+  carromHearts.push({
+    type,
+    x:position.x,y:position.y,
+    vx:(Math.random()-.5)*45,vy:(Math.random()-.5)*45,
+    radius:type.radius,mass:1/type.sensitivity,
+    friction:type.friction,restitution:type.restitution,
+    trail:[]
+  });
+  updateCarromUI();
+}
+
+function scheduleCarromHeart() {
+  const timer=setTimeout(()=>{
+    carromSpawnTimers.delete(timer);
+    spawnCarromHeart();
+    drawCarromBoard();
+  },450);
+  carromSpawnTimers.add(timer);
+}
+
+function updateCarromUI() {
+  document.getElementById("carromScore").textContent=carromScore;
+  document.getElementById("carromShots").textContent=carromShots;
+  document.getElementById("carromHeartCount").textContent=carromHearts.length;
+  const largestRadius=Math.max(...carromHeartTypes.map(type=>type.radius));
+  document.getElementById("carromHoleSize").textContent=
+    (carromHoleRadius/largestRadius).toFixed(1)+" hearts";
+}
+
+function resizeCarromBoard() {
+  const rect=carromCanvas.getBoundingClientRect();
+  if(!rect.width || !rect.height) return;
+
+  const scaleX=carromWidth?rect.width/carromWidth:1;
+  const scaleY=carromHeight?rect.height/carromHeight:1;
+  carromHearts.forEach(heart=>{
+    heart.x*=scaleX;
+    heart.y*=scaleY;
+    heart.trail=[];
+  });
+  if(carromStriker) {
+    carromStriker.x*=scaleX;
+    carromStriker.y*=scaleY;
+  }
+  if(carromHoleRadius && carromWidth && carromHeight) {
+    carromHoleRadius*=Math.min(scaleX,scaleY);
+  }
+
+  carromWidth=rect.width;
+  carromHeight=rect.height;
+  const pixelRatio=window.devicePixelRatio||1;
+  carromCanvas.width=Math.round(carromWidth*pixelRatio);
+  carromCanvas.height=Math.round(carromHeight*pixelRatio);
+  carromContext.setTransform(pixelRatio,0,0,pixelRatio,0,0);
+  if(carromRunning) drawCarromBoard();
+}
+
+function resolveCarromCollision(first,second) {
+  let dx=second.x-first.x;
+  let dy=second.y-first.y;
+  let distance=Math.hypot(dx,dy);
+  const minimumDistance=first.radius+second.radius;
+  if(distance>=minimumDistance) return;
+  if(distance===0) {
+    dx=1;
+    distance=1;
+  }
+
+  const nx=dx/distance;
+  const ny=dy/distance;
+  const firstInverseMass=1/first.mass;
+  const secondInverseMass=1/second.mass;
+  const inverseMassSum=firstInverseMass+secondInverseMass;
+  const overlap=minimumDistance-distance;
+  first.x-=nx*overlap*firstInverseMass/inverseMassSum;
+  first.y-=ny*overlap*firstInverseMass/inverseMassSum;
+  second.x+=nx*overlap*secondInverseMass/inverseMassSum;
+  second.y+=ny*overlap*secondInverseMass/inverseMassSum;
+
+  const relativeVelocityX=second.vx-first.vx;
+  const relativeVelocityY=second.vy-first.vy;
+  const velocityAlongNormal=relativeVelocityX*nx+relativeVelocityY*ny;
+  if(velocityAlongNormal>0) return;
+
+  const restitution=Math.min(first.restitution,second.restitution);
+  const impulse=-(1+restitution)*velocityAlongNormal/inverseMassSum;
+  first.vx-=impulse*firstInverseMass*nx;
+  first.vy-=impulse*firstInverseMass*ny;
+  second.vx+=impulse*secondInverseMass*nx;
+  second.vy+=impulse*secondInverseMass*ny;
+}
+
+function keepCarromObjectOnBoard(object) {
+  if(object.x<object.radius) {
+    object.x=object.radius;
+    object.vx=Math.abs(object.vx)*object.restitution;
+  } else if(object.x>carromWidth-object.radius) {
+    object.x=carromWidth-object.radius;
+    object.vx=-Math.abs(object.vx)*object.restitution;
+  }
+
+  if(object.y<object.radius) {
+    object.y=object.radius;
+    object.vy=Math.abs(object.vy)*object.restitution;
+  } else if(object.y>carromHeight-object.radius) {
+    object.y=carromHeight-object.radius;
+    object.vy=-Math.abs(object.vy)*object.restitution;
+  }
+}
+
+function updateCarromPhysics(deltaTime) {
+  const objects=[...carromHearts,carromStriker];
+  objects.forEach(object=>{
+    object.x+=object.vx*deltaTime;
+    object.y+=object.vy*deltaTime;
+    const drag=Math.pow(object.friction,deltaTime*60);
+    object.vx*=drag;
+    object.vy*=drag;
+    if(Math.hypot(object.vx,object.vy)<3) {
+      object.vx=0;
+      object.vy=0;
+    }
+    keepCarromObjectOnBoard(object);
+  });
+
+  for(let first=0;first<carromHearts.length;first++) {
+    for(let second=first+1;second<carromHearts.length;second++) {
+      resolveCarromCollision(carromHearts[first],carromHearts[second]);
+    }
+    resolveCarromCollision(carromHearts[first],carromStriker);
+  }
+
+  const holeX=carromWidth/2;
+  const holeY=carromHoleRadius+8;
+  for(let i=carromHearts.length-1;i>=0;i--) {
+    const heart=carromHearts[i];
+    if(Math.hypot(heart.x-holeX,heart.y-holeY)<carromHoleRadius-heart.radius*.2) {
+      carromHearts.splice(i,1);
+      carromScore+=heart.type.points;
+      const largestRadius=Math.max(...carromHeartTypes.map(type=>type.radius));
+      carromHoleRadius=Math.max(
+        largestRadius+5,
+        largestRadius*4-Math.floor(carromScore/10)*4
+      );
+      updateCarromUI();
+      document.getElementById("carromMessage").textContent=
+        heart.type.name+" heart pocketed: +"+heart.type.points+" points!";
+      playSound("catch");
+      scheduleCarromHeart();
+    }
+  }
+
+  carromHearts.forEach(heart=>{
+    if(Math.hypot(heart.vx,heart.vy)>24) {
+      heart.trail.push({x:heart.x,y:heart.y});
+      if(heart.trail.length>7) heart.trail.shift();
+    } else {
+      heart.trail=[];
+    }
+  });
+}
+
+function drawCarromHeart(heart) {
+  const ctx=carromContext;
+  heart.trail.forEach((point,index)=>{
+    ctx.globalAlpha=(index+1)/heart.trail.length*.22;
+    ctx.beginPath();
+    ctx.arc(point.x,point.y,heart.radius*.58,0,Math.PI*2);
+    ctx.fillStyle=heart.type.color;
+    ctx.fill();
+  });
+  ctx.globalAlpha=1;
+  ctx.beginPath();
+  ctx.arc(heart.x,heart.y,heart.radius,0,Math.PI*2);
+  ctx.fillStyle=heart.type.color;
+  ctx.shadowColor=heart.type.color;
+  ctx.shadowBlur=10;
+  ctx.fill();
+  ctx.shadowBlur=0;
+  ctx.lineWidth=2;
+  ctx.strokeStyle="rgba(255,255,255,.8)";
+  ctx.stroke();
+  ctx.fillStyle=heart.type.name==="Pearl"?"#80510d":"#fff";
+  ctx.font="bold "+Math.round(heart.radius*1.3)+"px Arial";
+  ctx.textAlign="center";
+  ctx.textBaseline="middle";
+  ctx.fillText("♥",heart.x,heart.y+1);
+}
+
+function drawCarromBoard() {
+  if(!carromWidth || !carromHeight) return;
+  const ctx=carromContext;
+  const colors=getComputedStyle(document.documentElement);
+  const light=colors.getPropertyValue("--light").trim();
+  const dark=colors.getPropertyValue("--dark").trim();
+  ctx.clearRect(0,0,carromWidth,carromHeight);
+
+  ctx.lineWidth=2;
+  ctx.strokeStyle=light;
+  ctx.strokeRect(10,10,carromWidth-20,carromHeight-20);
+  ctx.strokeStyle=dark;
+  ctx.beginPath();
+  ctx.arc(carromWidth/2,carromHeight/2,Math.min(carromWidth,carromHeight)*.13,0,Math.PI*2);
+  ctx.stroke();
+
+  const holeX=carromWidth/2;
+  const holeY=carromHoleRadius+8;
+  ctx.beginPath();
+  ctx.arc(holeX,holeY,carromHoleRadius,0,Math.PI*2);
+  ctx.fillStyle="#08050d";
+  ctx.shadowColor=light;
+  ctx.shadowBlur=12;
+  ctx.fill();
+  ctx.shadowBlur=0;
+  ctx.lineWidth=3;
+  ctx.strokeStyle=light;
+  ctx.stroke();
+
+  carromHearts.forEach(drawCarromHeart);
+
+  if(carromStriker) {
+    ctx.beginPath();
+    ctx.arc(carromStriker.x,carromStriker.y,carromStriker.radius,0,Math.PI*2);
+    ctx.fillStyle="#fff";
+    ctx.fill();
+    ctx.lineWidth=3;
+    ctx.strokeStyle=colors.getPropertyValue("--main").trim();
+    ctx.stroke();
+    ctx.fillStyle=dark;
+    ctx.font="bold 14px Arial";
+    ctx.textAlign="center";
+    ctx.textBaseline="middle";
+    ctx.fillText("✦",carromStriker.x,carromStriker.y);
+  }
+
+  if(carromPointer && carromStriker) {
+    ctx.beginPath();
+    ctx.moveTo(carromStriker.x,carromStriker.y);
+    ctx.lineTo(carromPointer.x,carromPointer.y);
+    ctx.setLineDash([6,5]);
+    ctx.lineWidth=2;
+    ctx.strokeStyle="rgba(255,255,255,.8)";
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+}
+
+function carromLoop(timestamp) {
+  if(!carromRunning) return;
+  const deltaTime=carromLastFrame
+    ?Math.min((timestamp-carromLastFrame)/1000,.04)
+    :.016;
+  carromLastFrame=timestamp;
+  updateCarromPhysics(deltaTime);
+  drawCarromBoard();
+  carromFrame=requestAnimationFrame(carromLoop);
+}
+
+function getCarromPointerPosition(event) {
+  const rect=carromCanvas.getBoundingClientRect();
+  return {x:event.clientX-rect.left,y:event.clientY-rect.top};
+}
+
+carromCanvas.addEventListener("pointerdown",event=>{
+  if(!carromRunning || !carromStriker || event.clientY<carromCanvas.getBoundingClientRect().top+carromHeight-130) return;
+  const point=getCarromPointerPosition(event);
+  carromStriker.x=Math.max(
+    carromStriker.radius+8,
+    Math.min(carromWidth-carromStriker.radius-8,point.x)
+  );
+  carromPointer={id:event.pointerId,x:point.x,y:point.y};
+  carromCanvas.setPointerCapture(event.pointerId);
+  event.preventDefault();
+});
+
+carromCanvas.addEventListener("pointermove",event=>{
+  if(!carromPointer || event.pointerId!==carromPointer.id) return;
+  const point=getCarromPointerPosition(event);
+  carromPointer.x=point.x;
+  carromPointer.y=point.y;
+});
+
+function releaseCarromPointer(event) {
+  if(!carromPointer || event.pointerId!==carromPointer.id || !carromStriker) return;
+  const dx=carromStriker.x-carromPointer.x;
+  const dy=carromStriker.y-carromPointer.y;
+  const distance=Math.hypot(dx,dy);
+  if(distance>12) {
+    const speed=Math.min(900,distance*7.5);
+    carromStriker.vx=dx/distance*speed;
+    carromStriker.vy=dy/distance*speed;
+    carromShots++;
+    document.getElementById("carromMessage").textContent=
+      "Shot "+carromShots+"! Guide the hearts into the top pocket.";
+    playSound("catch");
+  }
+  carromPointer=null;
+  updateCarromUI();
+}
+
+carromCanvas.addEventListener("pointerup",releaseCarromPointer);
+carromCanvas.addEventListener("pointercancel",releaseCarromPointer);
+
+window.addEventListener("resize",resizeCarromBoard);
+
+function quitCarromGame() {
+  if(!carromRunning) return;
+  carromRunning=false;
+  cancelAnimationFrame(carromFrame);
+  carromFrame=0;
+  carromPointer=null;
+  carromSpawnTimers.forEach(timer=>clearTimeout(timer));
+  carromSpawnTimers.clear();
+  if(carromScore>getCarromBestScore()) {
+    localStorage.setItem("best_carrom_"+playerName,carromScore);
+  }
+  saveHistory(carromScore,"carrom");
+  updateCarromBestScore();
+  document.getElementById("carromScreen").style.display="none";
+  closeGameMenu();
+}
+
+/* HISTORY */
+
+let currentHistoryGame="rush";
+
+function historyKey(game=currentHistoryGame) {
+  return game==="carrom"?"history_carrom_"+playerName:"history_"+playerName;
+}
+
+function getHistory(game=currentHistoryGame) {
   try {
-    return JSON.parse(localStorage.getItem(historyKey())||"[]");
+    return JSON.parse(localStorage.getItem(historyKey(game))||"[]");
   } catch {
     return [];
   }
 }
 
-function saveHistory(finalScore) {
-  const history=getHistory();
+function saveHistory(finalScore,game="rush") {
+  const history=getHistory(game);
   history.unshift({
     score:finalScore,
     date:new Date().toLocaleString()
   });
-  localStorage.setItem(historyKey(),JSON.stringify(history.slice(0,20)));
+  localStorage.setItem(historyKey(game),JSON.stringify(history.slice(0,20)));
 }
 
-function renderHistory() {
+function renderHistory(game="rush") {
+  currentHistoryGame=game;
+  document.getElementById("historyTitle").textContent=
+    game==="carrom"?"🏆 HEART CARROM HISTORY":"🏆 HEART RUSH HISTORY";
   const list=document.getElementById("historyList");
   list.innerHTML="";
-  const history=getHistory();
+  const history=getHistory(game);
 
   if(!history.length) {
-    list.textContent="No games played yet. Play your first game! 💗";
+    list.textContent="No "+(game==="carrom"?"Heart Carrom":"Heart Rush")+
+      " games played yet. Play your first game! 💗";
     return;
   }
 
@@ -1309,9 +1814,10 @@ function renderHistory() {
 }
 
 function clearHistory() {
-  if(!confirm("Clear "+playerName+"'s game history?")) return;
-  localStorage.removeItem(historyKey());
-  renderHistory();
+  const gameName=currentHistoryGame==="carrom"?"Heart Carrom":"Heart Rush";
+  if(!confirm("Clear "+playerName+"'s "+gameName+" history?")) return;
+  localStorage.removeItem(historyKey(currentHistoryGame));
+  renderHistory(currentHistoryGame);
 }
 
 /* START */
