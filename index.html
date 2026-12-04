@@ -207,7 +207,65 @@ button {cursor:pointer}
   margin-top:7px;border:1px solid #75506d;
   border-radius:9px;background:var(--surface-strong);color:white;
 }
+.background-settings {margin-top:8px}
+.background-settings > summary,
+.background-submenu > summary {
+  padding:10px;border:1px solid #75506d;border-radius:9px;
+  color:white;background:var(--surface-strong);cursor:pointer;
+  list-style:none;
+}
+.background-settings > summary::-webkit-details-marker,
+.background-submenu > summary::-webkit-details-marker {display:none}
+.background-submenu {
+  margin:8px 0 0 14px;padding-left:8px;
+  border-left:1px solid var(--dark);
+}
+.background-submenu > summary {padding:8px;font-size:13px}
+.background-choice-list {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;
+  margin-top:6px;
+}
+.background-choice-list.text-options {grid-template-columns:1fr}
+.background-choice {
+  display:flex;align-items:center;gap:4px;min-width:0;
+  padding:5px 3px;border:1px solid #75506d;border-radius:7px;
+  color:white;background:var(--surface-strong);font-size:12px;
+  line-height:1.2;overflow-wrap:anywhere;cursor:pointer;
+}
+.background-choice input {flex:0 0 auto;margin:0;accent-color:var(--main)}
+.background-choice-list.text-options .background-choice {font-size:11px}
+.ripple-settings {
+  margin:7px 0 2px;padding:8px;
+  border:1px solid #75506d;border-radius:8px;
+  background:var(--surface-strong);
+}
+.ripple-setting {display:block;margin:7px 0;color:white;font-size:12px}
+.ripple-setting-label {display:flex;justify-content:space-between;gap:8px}
+.ripple-setting output {color:var(--light);font-weight:bold}
+.ripple-setting input {
+  display:block;width:100%;margin:7px 0 0;
+  accent-color:var(--main);
+}
 .doodles {position:absolute;inset:0;pointer-events:none}
+.ripple-layer {
+  position:absolute;inset:0;z-index:2;
+  overflow:hidden;pointer-events:none;
+}
+.water-ripple {
+  position:absolute;transform:translate(-50%,-50%);
+  pointer-events:none;
+}
+.water-ripple span {
+  position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle,transparent 60%,var(--main) 62%,transparent 66%);
+  filter:drop-shadow(0 0 5px var(--main));
+  animation:waterWave var(--wave-duration) ease-out forwards;
+}
+@keyframes waterWave {
+  0% {transform:scale(.04);opacity:var(--ring-opacity)}
+  70% {opacity:calc(var(--ring-opacity)*.8)}
+  100% {transform:scale(var(--wave-scale));opacity:0}
+}
 .doodle {
   position:absolute;font-size:30px;
   animation:float 5s ease-in-out infinite;
@@ -513,6 +571,7 @@ button {cursor:pointer}
 <!-- WEBSITE -->
 
 <div class="main" id="main">
+  <div class="ripple-layer" id="rippleLayer" aria-hidden="true"></div>
 
   <div class="controls">
     <button class="control" aria-label="Settings" title="Settings" onclick="toggleSettings()">⚙️</button>
@@ -523,6 +582,34 @@ button {cursor:pointer}
   <div class="panel" id="settings">
     <h3>⚙️ SETTINGS</h3>
     <button onclick="toggleSound()" id="soundBtn">🔊 Sound ON</button>
+    <details class="background-settings">
+      <summary>🌌 BACKGROUND</summary>
+      <details class="background-submenu">
+        <summary>😊 EMOJIS</summary>
+        <div class="background-choice-list" id="backgroundEmojiChoices"></div>
+      </details>
+      <details class="background-submenu">
+        <summary>💬 WORDS</summary>
+        <div class="background-choice-list text-options" id="backgroundTextChoices"></div>
+      </details>
+      <details class="background-submenu">
+        <summary>🌊 WATER RIPPLE</summary>
+        <div class="ripple-settings">
+          <label class="ripple-setting">
+            <span class="ripple-setting-label">Strength <output id="rippleStrengthValue">3</output>/5</span>
+            <input id="rippleStrength" type="range" min="1" max="5" step="1" value="3">
+          </label>
+          <label class="ripple-setting">
+            <span class="ripple-setting-label">Radius <output id="rippleRadiusValue">320</output>px</span>
+            <input id="rippleRadius" type="range" min="120" max="600" step="40" value="320">
+          </label>
+          <label class="ripple-setting">
+            <span class="ripple-setting-label">Duration <output id="rippleDurationValue">5</output>s</span>
+            <input id="rippleDuration" type="range" min="2" max="10" step="1" value="5">
+          </label>
+        </div>
+      </details>
+    </details>
     <button onclick="toggleSettings()">CLOSE ✕</button>
   </div>
 
@@ -625,7 +712,7 @@ button {cursor:pointer}
     </div>
     <div class="carrom-board-shell">
       <canvas class="carrom-board" id="carromBoard"
-        aria-label="Heart Carrom board. Drag the striker backward and release to shoot."></canvas>
+        aria-label="Heart Carrom board. Place the striker on the marked bottom line, pull back, and release to shoot."></canvas>
     </div>
     <div class="carrom-legend">
       <span><i style="--heart-color:#ff526f"></i>Ruby +1</span>
@@ -633,7 +720,7 @@ button {cursor:pointer}
       <span><i style="--heart-color:#eeeeee"></i>Pearl +5</span>
       <span><i style="--heart-color:#454545"></i>Onyx +10</span>
     </div>
-    <p class="carrom-message" id="carromMessage">Drag the striker backward and release to shoot.</p>
+    <p class="carrom-message" id="carromMessage">Place the striker on the line, pull back, and release.</p>
     <button class="game-btn secondary carrom-quit" onclick="quitCarromGame()">QUIT HEART CARROM</button>
   </div>
 
@@ -657,7 +744,7 @@ button {cursor:pointer}
   <div class="modal" id="carromInfoModal">
     <div class="modal-box">
       <h2>ⓘ HEART CARROM</h2>
-      <p>Drag the striker backward and release to shoot hearts toward the pocket at the top.</p>
+      <p>Place the striker on the marked bottom line, pull back, and release to shoot hearts toward the pocket. The striker moves freely after each shot.</p>
       <div class="item-row"><span>❤️ Ruby — steady</span><strong>+1</strong></div>
       <div class="item-row"><span>💙 Sapphire — smooth glide</span><strong>+2</strong></div>
       <div class="item-row"><span>🤍 Pearl — bouncy</span><strong>+5</strong></div>
@@ -987,33 +1074,180 @@ function revealMain() {
   document.getElementById("intro").classList.add("reveal");
 }
 
+const backgroundEmojiOptions=[
+  {id:"sparkles",value:"✨"},
+  {id:"heart",value:"💗"},
+  {id:"heart-outline",value:"♡"},
+  {id:"flower",value:"🌸"},
+  {id:"star",value:"✦"},
+  {id:"two-hearts",value:"💕"},
+  {id:"ribbon",value:"🎀"},
+  {id:"butterfly",value:"🦋"},
+  {id:"flower-mark",value:"✿"}
+];
+const backgroundTextOptions=[
+  {id:"best-sis",value:"BEST SIS EVER"},
+  {id:"forever-sis",value:"MY FOREVER SIS"},
+  {id:"sisters-always",value:"SISTERS, ALWAYS"},
+  {id:"love-forever",value:"LOVE YOU FOREVER"},
+  {id:"sister-friend",value:"MY SISTER, MY FRIEND"},
+  {id:"by-my-side",value:"FOREVER BY MY SIDE"}
+];
+let rippleStrength=3;
+let rippleRadius=320;
+let rippleDuration=5;
+
+function isBackgroundOptionEnabled(group,id) {
+  return localStorage.getItem("background_"+group+"_"+id)!=="false";
+}
+
+function buildBackgroundChoices(group,options,containerId) {
+  const container=document.getElementById(containerId);
+  options.forEach(option=>{
+    const label=document.createElement("label");
+    label.className="background-choice";
+    const input=document.createElement("input");
+    input.type="checkbox";
+    input.checked=isBackgroundOptionEnabled(group,option.id);
+    input.setAttribute("aria-label",option.value);
+    input.addEventListener("change",()=>{
+      localStorage.setItem("background_"+group+"_"+option.id,String(input.checked));
+      applyBackgroundPreferences();
+      createParticles();
+    });
+    const value=document.createElement("span");
+    value.textContent=option.value;
+    label.append(input,value);
+    container.appendChild(label);
+  });
+}
+
+function buildBackgroundSettings() {
+  buildBackgroundChoices("emoji",backgroundEmojiOptions,"backgroundEmojiChoices");
+  buildBackgroundChoices("text",backgroundTextOptions,"backgroundTextChoices");
+}
+
+function readRangeSetting(key,min,max,step,fallback) {
+  const saved=localStorage.getItem(key);
+  const value=saved===null?fallback:Number(saved);
+  if(!Number.isFinite(value)) return fallback;
+  const bounded=Math.min(max,Math.max(min,value));
+  return min+Math.round((bounded-min)/step)*step;
+}
+
+function initializeRippleSettings() {
+  const strengthInput=document.getElementById("rippleStrength");
+  const radiusInput=document.getElementById("rippleRadius");
+  const durationInput=document.getElementById("rippleDuration");
+  const strengthValue=document.getElementById("rippleStrengthValue");
+  const radiusValue=document.getElementById("rippleRadiusValue");
+  const durationValue=document.getElementById("rippleDurationValue");
+
+  rippleStrength=readRangeSetting("background_ripple_strength",1,5,1,3);
+  rippleRadius=readRangeSetting("background_ripple_radius",120,600,40,320);
+  rippleDuration=readRangeSetting("background_ripple_duration",2,10,1,5);
+  strengthInput.value=String(rippleStrength);
+  radiusInput.value=String(rippleRadius);
+  durationInput.value=String(rippleDuration);
+  strengthValue.textContent=String(rippleStrength);
+  radiusValue.textContent=String(rippleRadius);
+  durationValue.textContent=String(rippleDuration);
+
+  strengthInput.addEventListener("input",()=>{
+    rippleStrength=Number(strengthInput.value);
+    strengthValue.textContent=String(rippleStrength);
+    localStorage.setItem("background_ripple_strength",String(rippleStrength));
+  });
+  radiusInput.addEventListener("input",()=>{
+    rippleRadius=Number(radiusInput.value);
+    radiusValue.textContent=String(rippleRadius);
+    localStorage.setItem("background_ripple_radius",String(rippleRadius));
+  });
+  durationInput.addEventListener("input",()=>{
+    rippleDuration=Number(durationInput.value);
+    durationValue.textContent=String(rippleDuration);
+    localStorage.setItem("background_ripple_duration",String(rippleDuration));
+  });
+}
+
+function initializeBackgroundRipples() {
+  const main=document.getElementById("main");
+  const layer=document.getElementById("rippleLayer");
+  const ignoredTargets="button,input,textarea,select,a,canvas,.panel,.modal,.game-menu,.game-screen,.carrom-screen,.content";
+
+  main.addEventListener("pointerdown",event=>{
+    if(event.isPrimary===false || (event.pointerType==="mouse" && event.button!==0)) return;
+    if(event.target.closest(ignoredTargets)) return;
+
+    const bounds=main.getBoundingClientRect();
+    const ripple=document.createElement("div");
+    ripple.className="water-ripple";
+    ripple.style.left=(event.clientX-bounds.left)+"px";
+    ripple.style.top=(event.clientY-bounds.top)+"px";
+    ripple.style.width=(rippleRadius*2)+"px";
+    ripple.style.height=(rippleRadius*2)+"px";
+    ripple.style.setProperty("--wave-duration",rippleDuration+"s");
+
+    for(let i=0;i<3;i++) {
+      const wave=document.createElement("span");
+      wave.style.setProperty("--wave-scale",String(1-i*.17));
+      wave.style.setProperty(
+        "--ring-opacity",
+        String((.12+rippleStrength*.08)*(1-i*.15))
+      );
+      if(i===2) wave.addEventListener("animationend",()=>ripple.remove(),{once:true});
+      ripple.appendChild(wave);
+    }
+
+    layer.appendChild(ripple);
+  });
+}
+
+function applyBackgroundPreferences() {
+  const enabledEmojis=new Set(backgroundEmojiOptions
+    .filter(option=>isBackgroundOptionEnabled("emoji",option.id))
+    .map(option=>option.value));
+  document.querySelectorAll(".doodle").forEach(doodle=>{
+    doodle.hidden=!enabledEmojis.has(doodle.textContent.trim());
+  });
+}
+
 function createParticles() {
   document.querySelectorAll(".particle").forEach(p=>p.remove());
-  const icons=["✨","💗","♡","🌸","✦","💕","🎀"];
-  const phrases=[
-    "BEST SIS EVER","MY FOREVER SIS","SISTERS, ALWAYS",
-    "LOVE YOU FOREVER","MY SISTER, MY FRIEND","FOREVER BY MY SIDE"
-  ];
+  const icons=backgroundEmojiOptions
+    .filter(option=>isBackgroundOptionEnabled("emoji",option.id))
+    .map(option=>option.value);
+  const phrases=backgroundTextOptions
+    .filter(option=>isBackgroundOptionEnabled("text",option.id))
+    .map(option=>option.value);
 
-  for(let i=0;i<35;i++) {
-    const p=document.createElement("div");
-    p.className="particle";
-    if(i%6===0) {
-      p.classList.add("particle-phrase");
-      p.textContent=phrases[Math.floor(Math.random()*phrases.length)];
-      p.style.left=(5+Math.random()*90)+"vw";
-      p.style.animationDuration=(12+Math.random()*6)+"s";
+  function addParticle(value,isPhrase) {
+    const particle=document.createElement("div");
+    particle.className="particle";
+    particle.textContent=value;
+    particle.style.left=(isPhrase?5+Math.random()*90:Math.random()*100)+"vw";
+    particle.style.bottom="-30px";
+    particle.style.animationDuration=isPhrase
+      ?12+Math.random()*6+"s"
+      :5+Math.random()*7+"s";
+    particle.style.animationDelay=Math.random()*7+"s";
+    if(isPhrase) {
+      particle.classList.add("particle-phrase");
     } else {
-      p.textContent=icons[Math.floor(Math.random()*icons.length)];
-      p.style.left=Math.random()*100+"vw";
-      p.style.animationDuration=(5+Math.random()*7)+"s";
+      particle.style.fontSize=(12+Math.random()*18)+"px";
     }
-    p.style.bottom="-30px";
-    if(!p.classList.contains("particle-phrase")) {
-      p.style.fontSize=(12+Math.random()*18)+"px";
+    document.getElementById("main").appendChild(particle);
+  }
+
+  if(icons.length) {
+    for(let i=0;i<29;i++) {
+      addParticle(icons[Math.floor(Math.random()*icons.length)],false);
     }
-    p.style.animationDelay=Math.random()*7+"s";
-    document.getElementById("main").appendChild(p);
+  }
+  if(phrases.length) {
+    for(let i=0;i<6;i++) {
+      addParticle(phrases[Math.floor(Math.random()*phrases.length)],true);
+    }
   }
 }
 
@@ -1658,6 +1892,21 @@ function drawCarromBoard() {
   ctx.strokeStyle=light;
   ctx.stroke();
 
+  const strikerLineY=carromHeight-32;
+  ctx.beginPath();
+  ctx.moveTo(22,strikerLineY);
+  ctx.lineTo(carromWidth-22,strikerLineY);
+  ctx.setLineDash([7,6]);
+  ctx.lineWidth=2;
+  ctx.strokeStyle="rgba(255,255,255,.72)";
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle=light;
+  ctx.font="bold 10px Arial";
+  ctx.textAlign="center";
+  ctx.textBaseline="middle";
+  ctx.fillText("STRIKER LINE · PLACE HERE",carromWidth/2,strikerLineY-13);
+
   carromHearts.forEach(drawCarromHeart);
 
   if(carromStriker) {
@@ -1704,12 +1953,18 @@ function getCarromPointerPosition(event) {
 }
 
 carromCanvas.addEventListener("pointerdown",event=>{
-  if(!carromRunning || !carromStriker || event.clientY<carromCanvas.getBoundingClientRect().top+carromHeight-130) return;
+  if(!carromRunning || !carromStriker ||
+    Math.hypot(carromStriker.vx,carromStriker.vy)>3) return;
   const point=getCarromPointerPosition(event);
+  const strikerLineY=carromHeight-32;
+  const minX=carromStriker.radius+8;
+  const maxX=carromWidth-carromStriker.radius-8;
+  if(Math.abs(point.y-strikerLineY)>18 || point.x<minX || point.x>maxX) return;
   carromStriker.x=Math.max(
-    carromStriker.radius+8,
-    Math.min(carromWidth-carromStriker.radius-8,point.x)
+    minX,
+    Math.min(maxX,point.x)
   );
+  carromStriker.y=strikerLineY;
   carromPointer={id:event.pointerId,x:point.x,y:point.y};
   carromCanvas.setPointerCapture(event.pointerId);
   event.preventDefault();
@@ -1822,6 +2077,10 @@ function clearHistory() {
 
 /* START */
 
+buildBackgroundSettings();
+initializeRippleSettings();
+initializeBackgroundRipples();
+applyBackgroundPreferences();
 buildThemePanel();
 loadPersonalization();
 updateUI();
